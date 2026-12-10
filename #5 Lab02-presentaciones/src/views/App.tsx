@@ -8,6 +8,12 @@ import { PresentationMode } from './PresentationMode.tsx'
 import { SlideRenderer } from './components/SlideRenderer.tsx'
 import { htmlExporter, printProjectAsPdf } from '../infrastructure/HtmlExporter.ts'
 
+const usesRestApi = typeof __PROJECT_STORAGE__ !== 'undefined' && __PROJECT_STORAGE__ === 'http'
+const storageLabel = usesRestApi ? 'Express · SQLite' : 'IndexedDB local'
+const emptyStateStorageCopy = usesRestApi
+  ? 'Tus proyectos se guardan en la base SQLite de esta computadora.'
+  : 'Todo se guarda localmente en este dispositivo.'
+
 const timestamp = () => new Date().toISOString()
 const makeId = () => globalThis.crypto?.randomUUID?.() ?? `slide-${Date.now()}-${Math.random().toString(16).slice(2)}`
 
@@ -221,7 +227,7 @@ function App() {
           <span className="brand-mark">S</span><span>slidecraft<span className="brand-dot">.</span></span>
         </a>
         <div className="topbar-right">
-          <span className="local-badge"><i /> Guardado local</span>
+          <span className="local-badge"><i /> {storageLabel}</span>
           {activeProject && activeProject.slides.length > 0 && (
             <button className="button button-dark" onClick={startPresentation}><span>▶</span> Presentar</button>
           )}
@@ -271,7 +277,7 @@ function App() {
           {loading ? <div className="loading-state"><span className="spinner" />Cargando tus proyectos…</div> : !activeProject ? (
             <section className="welcome-card">
               <div className="welcome-art"><div className="art-back" /><div className="art-front"><span /><span /><span /></div><div className="art-spark">✦</div></div>
-              <span className="eyebrow">TU LIENZO ESTÁ LISTO</span><h2>Una buena idea merece<br />una gran presentación.</h2><p>Crea tu primer proyecto. Todo se guarda localmente en este dispositivo.</p>
+              <span className="eyebrow">TU LIENZO ESTÁ LISTO</span><h2>Una buena idea merece<br />una gran presentación.</h2><p>Crea tu primer proyecto. {emptyStateStorageCopy}</p>
               <button className="button button-primary" onClick={() => setProjectFormOpen(true)}>＋ Crear mi primera presentación</button>
             </section>
           ) : (

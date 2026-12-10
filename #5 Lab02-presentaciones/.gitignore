@@ -3,3 +3,8 @@ dist/
 coverage/
 .DS_Store
 *.tsbuildinfo
+server/data/*.sqlite
+server/data/*.sqlite-*
+.env
+.env.*
+!.env.example

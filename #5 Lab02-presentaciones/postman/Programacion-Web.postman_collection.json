@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "Programación Web - API de presentaciones",
+    "description": "Colección para explorar el servidor Express y las rutas REST del proyecto Lab02.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Comprobar servidor",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Listar proyectos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/projects"
+      }
+    },
+    {
+      "name": "Crear proyecto de ejemplo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('El proyecto se creó', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('projectId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"{{$guid}}\",\n  \"name\": \"Proyecto desde Postman\",\n  \"author\": \"Estudiante\",\n  \"topic\": \"API REST\",\n  \"createdAt\": \"2026-12-10T12:00:00.000Z\",\n  \"updatedAt\": \"2026-12-10T12:00:00.000Z\",\n  \"slides\": []\n}"
+        },
+        "url": "{{baseUrl}}/projects"
+      }
+    },
+    {
+      "name": "Obtener proyecto creado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/projects/{{projectId}}"
+      }
+    },
+    {
+      "name": "Actualizar proyecto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Proyecto actualizado desde Postman\",\n  \"author\": \"Estudiante\",\n  \"topic\": \"API REST con Express\",\n  \"createdAt\": \"2026-12-10T12:00:00.000Z\",\n  \"updatedAt\": \"2026-12-10T12:10:00.000Z\",\n  \"slides\": []\n}"
+        },
+        "url": "{{baseUrl}}/projects/{{projectId}}"
+      }
+    },
+    {
+      "name": "Eliminar proyecto de ejemplo",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/projects/{{projectId}}"
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3001/api" },
+    { "key": "projectId", "value": "" }
+  ]
+}
