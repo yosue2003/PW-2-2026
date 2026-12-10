@@ -7,79 +7,104 @@
   "item": [
     {
       "name": "Comprobar servidor",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/health"
-      }
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" }
     },
     {
       "name": "Listar proyectos",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/projects"
-      }
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/projects" }
     },
     {
       "name": "Crear proyecto de ejemplo",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('El proyecto se creó', function () { pm.response.to.have.status(201); });",
-              "pm.collectionVariables.set('projectId', pm.response.json().id);"
-            ]
-          }
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('El proyecto se creó', function () { pm.response.to.have.status(201); });",
+            "pm.collectionVariables.set('projectId', pm.response.json().id);"
+          ]
         }
-      ],
+      }],
       "request": {
         "method": "POST",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" }
-        ],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"id\": \"{{$guid}}\",\n  \"name\": \"Proyecto desde Postman\",\n  \"author\": \"Estudiante\",\n  \"topic\": \"API REST\",\n  \"createdAt\": \"2026-12-10T12:00:00.000Z\",\n  \"updatedAt\": \"2026-12-10T12:00:00.000Z\",\n  \"slides\": []\n}"
+          "raw": "{\"id\":\"{{$guid}}\",\"name\":\"Proyecto desde Postman\",\"author\":\"Estudiante\",\"topic\":\"API REST\",\"createdAt\":\"2026-12-10T12:00:00.000Z\",\"updatedAt\":\"2026-12-10T12:00:00.000Z\",\"slides\":[]}"
         },
         "url": "{{baseUrl}}/projects"
       }
     },
     {
       "name": "Obtener proyecto creado",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/projects/{{projectId}}"
-      }
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/projects/{{projectId}}" }
     },
     {
       "name": "Actualizar proyecto",
       "request": {
         "method": "PUT",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" }
-        ],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Proyecto actualizado desde Postman\",\n  \"author\": \"Estudiante\",\n  \"topic\": \"API REST con Express\",\n  \"createdAt\": \"2026-12-10T12:00:00.000Z\",\n  \"updatedAt\": \"2026-12-10T12:10:00.000Z\",\n  \"slides\": []\n}"
+          "raw": "{\"name\":\"Proyecto actualizado desde Postman\",\"author\":\"Estudiante\",\"topic\":\"API REST con Express\",\"createdAt\":\"2026-12-10T12:00:00.000Z\",\"updatedAt\":\"2026-12-10T12:10:00.000Z\",\"slides\":[]}"
         },
         "url": "{{baseUrl}}/projects/{{projectId}}"
       }
     },
     {
-      "name": "Eliminar proyecto de ejemplo",
+      "name": "Listar diapositivas del proyecto",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/projects/{{projectId}}/slides" }
+    },
+    {
+      "name": "Crear diapositiva de ejemplo",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('La diapositiva se creó', function () { pm.response.to.have.status(201); });",
+            "pm.collectionVariables.set('slideId', pm.response.json().id);"
+          ]
+        }
+      }],
       "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": "{{baseUrl}}/projects/{{projectId}}"
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id\":\"{{$guid}}\",\"type\":\"content\",\"title\":\"Diapositiva de prueba\",\"body\":\"Texto de ejemplo\",\"layout\":\"text-only\",\"createdAt\":\"2026-12-10T12:00:00.000Z\",\"updatedAt\":\"2026-12-10T12:00:00.000Z\"}"
+        },
+        "url": "{{baseUrl}}/projects/{{projectId}}/slides"
       }
+    },
+    {
+      "name": "Obtener diapositiva creada",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/projects/{{projectId}}/slides/{{slideId}}" }
+    },
+    {
+      "name": "Actualizar diapositiva",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"type\":\"content\",\"title\":\"Diapositiva actualizada\",\"body\":\"Contenido actualizado\",\"layout\":\"text-only\",\"createdAt\":\"2026-12-10T12:00:00.000Z\",\"updatedAt\":\"2026-12-10T12:10:00.000Z\"}"
+        },
+        "url": "{{baseUrl}}/projects/{{projectId}}/slides/{{slideId}}"
+      }
+    },
+    {
+      "name": "Eliminar diapositiva",
+      "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/projects/{{projectId}}/slides/{{slideId}}" }
+    },
+    {
+      "name": "Eliminar proyecto de ejemplo",
+      "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/projects/{{projectId}}" }
     }
   ],
   "variable": [
     { "key": "baseUrl", "value": "http://127.0.0.1:3001/api" },
-    { "key": "projectId", "value": "" }
+    { "key": "projectId", "value": "" },
+    { "key": "slideId", "value": "" }
   ]
 }

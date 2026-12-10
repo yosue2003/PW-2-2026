@@ -37,6 +37,11 @@ La API acepta y devuelve JSON. Se puede explorar con Postman importando `postman
 | `POST` | `/api/projects` | Crear un proyecto |
 | `PUT` | `/api/projects/:id` | Reemplazar los datos y diapositivas de un proyecto |
 | `DELETE` | `/api/projects/:id` | Eliminar un proyecto y sus diapositivas |
+| `GET` | `/api/projects/:id/slides` | Listar diapositivas del proyecto |
+| `GET` | `/api/projects/:id/slides/:slideId` | Obtener una diapositiva |
+| `POST` | `/api/projects/:id/slides` | Añadir una diapositiva |
+| `PUT` | `/api/projects/:id/slides/:slideId` | Actualizar una diapositiva |
+| `DELETE` | `/api/projects/:id/slides/:slideId` | Eliminar una diapositiva |
 
 Los proyectos contienen sus diapositivas como arreglo. En SQLite se almacenan en tablas relacionadas: `projects` y `slides`. Al eliminar un proyecto, SQLite elimina sus diapositivas relacionadas.
 

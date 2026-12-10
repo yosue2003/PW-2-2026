@@ -21,7 +21,7 @@ function timestamp(value) {
     : new Date().toISOString()
 }
 
-function validateSlide(value, index) {
+export function validateSlide(value, index = 0, idOverride) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new ApiError(400, `La diapositiva ${index + 1} no es válida.`)
   }
@@ -33,7 +33,7 @@ function validateSlide(value, index) {
   }
 
   const slide = {
-    id: requiredString(value.id, `slides[${index}].id`, { allowEmpty: false }),
+    id: requiredString(idOverride ?? value.id, `slides[${index}].id`, { allowEmpty: false }),
     type: value.type,
     title: requiredString(value.title, `slides[${index}].title`),
     body: requiredString(value.body, `slides[${index}].body`),
