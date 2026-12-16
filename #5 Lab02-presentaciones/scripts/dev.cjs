@@ -11,6 +11,7 @@ const children = [apiProcess]
 let stopping = false
 let webStarted = false
 
+// Cuando se presiona Ctrl+C, cerramos la interfaz y el servidor juntos.
 function stop(code = 0, signal = 'SIGTERM') {
   if (stopping) return
   stopping = true
@@ -32,6 +33,7 @@ apiProcess.on('exit', (code) => {
   if (!stopping) stop(code ?? 1)
 })
 
+// Espera que Express responda antes de abrir Vite, así la primera carga ya encuentra la API.
 async function waitForApi() {
   for (let attempt = 0; attempt < 50 && !stopping; attempt += 1) {
     if (apiProcess.exitCode !== null) return false

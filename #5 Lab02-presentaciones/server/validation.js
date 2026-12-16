@@ -8,6 +8,7 @@ export class ApiError extends Error {
 const slideTypes = new Set(['title', 'content'])
 const slideLayouts = new Set(['text-only', 'image-only', 'text-and-image'])
 
+// Comprueba que el campo sea texto antes de guardarlo en SQLite.
 function requiredString(value, field, { allowEmpty = true } = {}) {
   if (typeof value !== 'string' || (!allowEmpty && !value.trim())) {
     throw new ApiError(400, `El campo "${field}" debe ser texto${allowEmpty ? '' : ' y no estar vacío'}.`)
@@ -15,6 +16,7 @@ function requiredString(value, field, { allowEmpty = true } = {}) {
   return value.trim()
 }
 
+// Si no llega una fecha válida, usamos la fecha y hora actuales.
 function timestamp(value) {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value))
     ? value

@@ -1,5 +1,6 @@
 PRAGMA foreign_keys = ON;
 
+-- Un proyecto guarda los datos generales de una presentación.
 CREATE TABLE IF NOT EXISTS projects (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -9,6 +10,8 @@ CREATE TABLE IF NOT EXISTS projects (
   updated_at TEXT NOT NULL
 );
 
+-- Cada diapositiva pertenece a un proyecto y conserva su orden.
+-- ON DELETE CASCADE borra las diapositivas cuando se borra el proyecto.
 CREATE TABLE IF NOT EXISTS slides (
   id TEXT PRIMARY KEY,
   project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,

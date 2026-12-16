@@ -6,13 +6,16 @@ import { fileURLToPath } from 'node:url'
 const serverDirectory = dirname(fileURLToPath(import.meta.url))
 const databasePath = process.env.DATABASE_PATH ?? join(serverDirectory, 'data', 'presentations.sqlite')
 
+// Crea la carpeta data la primera vez que se ejecuta el servidor.
 mkdirSync(dirname(databasePath), { recursive: true })
 
+// Abre el archivo SQLite y crea las tablas definidas en schema.sql si aún no existen.
 export const database = new Database(databasePath)
 database.pragma('foreign_keys = ON')
 database.pragma('journal_mode = WAL')
 database.exec(readFileSync(join(serverDirectory, 'schema.sql'), 'utf8'))
 
+// Preparamos las consultas una sola vez y luego las reutilizamos.
 const projectRows = database.prepare(`
   SELECT id, name, author, topic, created_at AS createdAt, updated_at AS updatedAt
   FROM projects
@@ -49,6 +52,7 @@ const insertSlide = database.prepare(`
 `)
 const deleteProject = database.prepare('DELETE FROM projects WHERE id = ?')
 
+// Convierte el nombre de columnas de SQLite al formato camelCase que usa React.
 function mapSlide(row) {
   const slide = {
     id: row.id,
@@ -71,14 +75,18 @@ function mapProject(row) {
 }
 
 export const projectDatabase = {
+  // Devuelve proyectos con sus diapositivas ordenadas.
   getAll() {
     return projectRows.all().map(mapProject)
   },
 
+  // Busca un proyecto por ID; devuelve undefined si no existe.
   getById(id) {
     return mapProject(projectRow.get(id))
   },
 
+  // Guarda proyecto y diapositivas en una sola transacción.
+  // Primero actualiza el proyecto y luego reemplaza su lista completa de diapositivas.
   save(project) {
     const transaction = database.transaction((value) => {
       const fields = {
@@ -114,6 +122,7 @@ export const projectDatabase = {
     return this.getById(project.id)
   },
 
+  // SQLite elimina también las diapositivas gracias a ON DELETE CASCADE.
   delete(id) {
     return deleteProject.run(id).changes > 0
   },
