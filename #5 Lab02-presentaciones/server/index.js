@@ -1,9 +1,11 @@
+import './loadEnv.js'
 import app from './app.js'
 import { database } from './database.js'
 
-// El servidor escucha solo en esta computadora. API_PORT permite cambiar el puerto si hace falta.
+// En desarrollo escucha localmente; Docker usa API_HOST=0.0.0.0 para publicar el puerto.
 const port = Number(process.env.API_PORT ?? 3001)
-const server = app.listen(port, '127.0.0.1', () => {
+const host = process.env.API_HOST ?? '127.0.0.1'
+const server = app.listen(port, host, () => {
   console.log(`API REST disponible en http://127.0.0.1:${port}/api`)
 })
 

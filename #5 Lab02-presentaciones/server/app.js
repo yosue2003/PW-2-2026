@@ -1,5 +1,8 @@
 import express from 'express'
+import { fileURLToPath } from 'node:url'
+import authRouter from './routes/auth.js'
 import projectsRouter from './routes/projects.js'
+import { requireApiToken } from './auth.js'
 import { ApiError } from './validation.js'
 
 const app = express()
@@ -13,6 +16,10 @@ app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok' })
 })
 
+// El inicio de sesión es público; el resto de la API requiere un token Bearer válido.
+app.use('/api/auth', authRouter)
+app.use('/api', requireApiToken)
+
 // Todas las rutas de proyectos y diapositivas viven debajo de /api/projects.
 app.use('/api/projects', projectsRouter)
 
@@ -20,6 +27,12 @@ app.use('/api/projects', projectsRouter)
 app.use('/api', (_request, response) => {
   response.status(404).json({ error: 'No existe ese recurso de la API.' })
 })
+
+// En producción Express también sirve la interfaz construida por Vite.
+if (process.env.NODE_ENV === 'production') {
+  const frontendDirectory = fileURLToPath(new URL('../dist/', import.meta.url))
+  app.use(express.static(frontendDirectory))
+}
 
 // Express envía aquí los errores lanzados por las rutas y la base de datos.
 app.use((error, _request, response, _next) => {
