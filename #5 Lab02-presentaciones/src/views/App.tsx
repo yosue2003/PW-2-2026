@@ -25,7 +25,7 @@ function makeSlide(project: Project, type: SlideType): Slide {
   }
 }
 
-function App() {
+function App({ onLogout }: { onLogout?: () => void }) {
   const { projects, loading, error, refreshProjects, createProject, deleteProject } = useProjectController(projectRepository)
   const { addSlide: createSlide, saveSlide: updateSlide, deleteSlide: removeSlideFromProject, copySlideToProject, moveSlideToProject } = useSlideController(projectRepository)
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null)
@@ -231,6 +231,7 @@ function App() {
           {activeProject && activeProject.slides.length > 0 && (
             <button className="button button-dark" onClick={startPresentation}><span>▶</span> Presentar</button>
           )}
+          {onLogout && <button className="button button-light" onClick={onLogout}>Cerrar sesión</button>}
           <button className="avatar" title="Perfil">{activeProject?.author?.charAt(0).toUpperCase() || 'J'}</button>
         </div>
       </header>
