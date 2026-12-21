@@ -4,10 +4,27 @@
     "description": "Colección para explorar el servidor Express y las rutas REST del proyecto Lab02.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
   "item": [
     {
       "name": "Comprobar servidor",
       "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Obtener token",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/token"
+      }
     },
     {
       "name": "Listar proyectos",
@@ -104,6 +121,9 @@
   ],
   "variable": [
     { "key": "baseUrl", "value": "http://127.0.0.1:3001/api" },
+    { "key": "email", "value": "" },
+    { "key": "password", "value": "" },
+    { "key": "accessToken", "value": "" },
     { "key": "projectId", "value": "" },
     { "key": "slideId", "value": "" }
   ]
