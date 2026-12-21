@@ -1,5 +1,6 @@
 import type { Project } from '../models/Project.ts'
 import type { IProjectRepository } from '../models/ports/IProjectRepository.ts'
+import { clearAccessToken, getAccessToken } from './authSession.ts'
 
 /** Project repository backed by the Express REST API. */
 export class HttpMicroserviceRepository implements IProjectRepository {
@@ -31,10 +32,12 @@ export class HttpMicroserviceRepository implements IProjectRepository {
   private async request<T>(path: string, init: RequestInit = {}): Promise<T | undefined> {
     let response: Response
     try {
+      const accessToken = getAccessToken()
       response = await fetch(`${this.apiBaseUrl}${path}`, {
         ...init,
         headers: {
           ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
           ...init.headers,
         },
       })
@@ -42,6 +45,10 @@ export class HttpMicroserviceRepository implements IProjectRepository {
       throw new Error('No se pudo conectar con el servidor REST. Comprueba que npm run dev esté activo.')
     }
 
+    if (response.status === 401) {
+      clearAccessToken()
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('auth:expired'))
+    }
     if (response.status === 404) return undefined
     if (response.status === 204) return undefined
 
